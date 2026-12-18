@@ -10,18 +10,27 @@ internal import _CSwisseph3
 /// cuspSpeeds (empty for the functions without speeds). Angles: ascmc[0...7]
 /// of the C library (manual chapter 15, SE_ASC ... SE_POLASC).
 public struct Houses: Sendable, Equatable {
+  /// The house system computed.
   public var system: HouseSystem
+  /// Cusps: cusps[1] = house 1 .. cusps[12] = house 12, cusps[0] = 0; 37 elements for Gauquelin sectors.
   public var cusps: [Double]
+  /// Speeds of the cusps, same layout; empty for the functions without speeds.
   public var cuspSpeeds: [Double]
   /// ascmc[10] and its speeds (empty without speeds)
   public var ascmc: [Double]
+  /// Speeds of ascmc; empty for the functions without speeds.
   public var ascmcSpeeds: [Double]
   /// nil, or the reason of ERR; the cusps are then Porphyry houses
   public var error: String?
+  /// Ascendant, ascmc[0] (SE_ASC).
   public var ascendant: Double { ascmc[Int(SE_ASC)] }
+  /// Medium coeli, ascmc[1] (SE_MC).
   public var mc: Double { ascmc[Int(SE_MC)] }
+  /// ARMC (sidereal time in degrees), ascmc[2] (SE_ARMC).
   public var armc: Double { ascmc[Int(SE_ARMC)] }
+  /// Vertex, ascmc[3] (SE_VERTEX).
   public var vertex: Double { ascmc[Int(SE_VERTEX)] }
+  /// Equatorial ascendant, ascmc[4] (SE_EQUASC).
   public var equatorialAscendant: Double { ascmc[Int(SE_EQUASC)] }
   /// co-ascendant (W. Koch)
   public var coAscendantKoch: Double { ascmc[Int(SE_COASC1)] }
@@ -123,7 +132,9 @@ extension Ephemeris {
 /// A body or a fixed star, for the functions that take either (ipl or
 /// starname: rise/set, occultations, Gauquelin sectors).
 public enum Target: Sendable, Equatable {
+  /// A body (planet, asteroid, ...).
   case body(Body)
+  /// A fixed star by name, e.g. "Aldebaran" or ",alTau".
   case star(String)
   var bodyNumber: Int32 {
     if case .body(let b) = self { return b.rawValue }

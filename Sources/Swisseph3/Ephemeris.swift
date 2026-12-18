@@ -3,6 +3,9 @@
 // so Ephemeris is not Sendable: each task or thread creates its own.
 // The methods are grouped by topic in the files Ephemeris+*.swift.
 internal import _CSwisseph3
+/// One context of Swiss Ephemeris 3: its own settings (ephemeris path,
+/// sidereal mode, observer), open files and cached positions. Create one
+/// per task or thread; it is not `Sendable` (see <doc:ThreadSafety>).
 public final class Ephemeris {
   let ctx: OpaquePointer
   /// A new context with the default ephemeris path of the C library

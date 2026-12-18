@@ -9,7 +9,9 @@
 internal import _CSwisseph3
 /// Error from the C library, with the text it wrote into serr.
 public struct SwissephError: Error, CustomStringConvertible {
+  /// The error text of the C library (serr).
   public let message: String
+  /// The error text.
   public var description: String { message }
 }
 /// String from a NUL-terminated C buffer.
@@ -204,12 +206,19 @@ public enum Swisseph {
 }
 /// Longitude, latitude, distance and their speeds (degrees, AU, per day).
 public struct Spherical: Sendable, Equatable {
+  /// Longitude (or right ascension) in degrees.
   public var longitude: Double
+  /// Latitude (or declination) in degrees.
   public var latitude: Double
+  /// Distance in AU.
   public var distance: Double
+  /// Speed in longitude, degrees per day.
   public var longitudeSpeed: Double
+  /// Speed in latitude, degrees per day.
   public var latitudeSpeed: Double
+  /// Speed in distance, AU per day.
   public var distanceSpeed: Double
+  /// Coordinates; distance defaults to 1, the speeds to 0.
   public init(longitude: Double, latitude: Double, distance: Double = 1, longitudeSpeed: Double = 0, latitudeSpeed: Double = 0, distanceSpeed: Double = 0) {
     self.longitude = longitude
     self.latitude = latitude
@@ -229,16 +238,23 @@ extension Position {
 }
 /// Direction of the refraction functions (SE_TRUE_TO_APP, SE_APP_TO_TRUE).
 public enum RefractionDirection: Sendable {
+  /// Apparent from true altitude (SE_TRUE_TO_APP).
   case trueToApparent
+  /// True from apparent altitude (SE_APP_TO_TRUE).
   case apparentToTrue
   var rawValue: Int32 { self == .trueToApparent ? SE_TRUE_TO_APP : SE_APP_TO_TRUE }
 }
 /// Result of refracExtended: altitude returned by the function; true and
 /// apparent altitude, refraction and dip of the horizon (dret[0...3]).
 public struct Refraction: Sendable, Equatable {
+  /// The altitude returned by swe_refrac_extended.
   public var altitude: Double
+  /// True altitude, dret[0].
   public var trueAltitude: Double
+  /// Apparent altitude, dret[1].
   public var apparentAltitude: Double
+  /// Refraction, dret[2].
   public var refraction: Double
+  /// Dip of the horizon, dret[3].
   public var dip: Double
 }

@@ -100,12 +100,20 @@ public enum EphemerisFile: Int32, Sendable {
 }
 /// Options of the sidereal mode (SE_SIDBIT_*, manual chapter 12).
 public struct SiderealOptions: OptionSet, Hashable, Sendable {
+  /// The value of the C library.
   public let rawValue: Int32
+  /// A value of the C library, e.g. for a constant without a name here.
   public init(rawValue: Int32) { self.rawValue = rawValue }
+  /// C: `SE_SIDBIT_ECL_T0` (swephexp.h).
   public static let eclipticT0 = SiderealOptions(rawValue: SE_SIDBIT_ECL_T0)
+  /// C: `SE_SIDBIT_SSY_PLANE` (swephexp.h).
   public static let solarSystemPlane = SiderealOptions(rawValue: SE_SIDBIT_SSY_PLANE)
+  /// C: `SE_SIDBIT_USER_UT` (swephexp.h).
   public static let userUT = SiderealOptions(rawValue: SE_SIDBIT_USER_UT)
+  /// C: `SE_SIDBIT_ECL_DATE` (swephexp.h).
   public static let eclipticOfDate = SiderealOptions(rawValue: SE_SIDBIT_ECL_DATE)
+  /// C: `SE_SIDBIT_NO_PREC_OFFSET` (swephexp.h).
   public static let noPrecessionOffset = SiderealOptions(rawValue: SE_SIDBIT_NO_PREC_OFFSET)
+  /// C: `SE_SIDBIT_PREC_ORIG` (swephexp.h).
   public static let originalPrecession = SiderealOptions(rawValue: SE_SIDBIT_PREC_ORIG)
 }

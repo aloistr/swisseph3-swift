@@ -2,12 +2,19 @@
 internal import _CSwisseph3
 /// A calendar date with time.
 public struct DateTime: Sendable, Equatable {
+  /// Year in astronomical numbering: year 0 = 1 BCE, -1 = 2 BCE (manual 9.5).
   public var year: Int
+  /// Month 1 ... 12.
   public var month: Int
+  /// Day of the month.
   public var day: Int
+  /// Hour 0 ... 23.
   public var hour: Int
+  /// Minute 0 ... 59.
   public var minute: Int
+  /// Second with fraction; at a past leap second up to 60.999 (manual 9.2).
   public var second: Double
+  /// A date with time; hour, minute and second default to 0.
   public init(year: Int, month: Int, day: Int, hour: Int = 0, minute: Int = 0, second: Double = 0) {
     self.year = year
     self.month = month
@@ -30,23 +37,38 @@ public struct DateTime: Sendable, Equatable {
 }
 /// Result of splitDeg (swe_split_deg, manual 18.6.8).
 public struct SplitDeg: Sendable, Equatable {
+  /// Degrees.
   public var degrees: Int
+  /// Minutes of arc.
   public var minutes: Int
+  /// Seconds of arc.
   public var seconds: Int
+  /// Fraction of a second.
   public var secondFraction: Double
   /// zodiac sign or nakshatra with .zodiacal / .nakshatra, else +1 / -1
   public var sign: Int
 }
 /// Options of splitDeg (SE_SPLIT_DEG_*, manual 18.6.8).
 public struct SplitDegOptions: OptionSet, Hashable, Sendable {
+  /// The value of the C library.
   public let rawValue: Int32
+  /// A value of the C library, e.g. for a constant without a name here.
   public init(rawValue: Int32) { self.rawValue = rawValue }
+  /// C: `SE_SPLIT_DEG_ROUND_SEC` (swephexp.h).
   public static let roundSeconds = SplitDegOptions(rawValue: SE_SPLIT_DEG_ROUND_SEC)
+  /// C: `SE_SPLIT_DEG_ROUND_MIN` (swephexp.h).
   public static let roundMinutes = SplitDegOptions(rawValue: SE_SPLIT_DEG_ROUND_MIN)
+  /// C: `SE_SPLIT_DEG_ROUND_DEG` (swephexp.h).
   public static let roundDegrees = SplitDegOptions(rawValue: SE_SPLIT_DEG_ROUND_DEG)
+  /// C: `SE_SPLIT_DEG_ZODIACAL` (swephexp.h).
   public static let zodiacal = SplitDegOptions(rawValue: SE_SPLIT_DEG_ZODIACAL)
+  /// C: `SE_SPLIT_DEG_NAKSHATRA` (swephexp.h).
   public static let nakshatra = SplitDegOptions(rawValue: SE_SPLIT_DEG_NAKSHATRA)
+  /// Don't round to the next sign, e.g. 29.9999999 is rounded to 29d59'59" (or 29d59' or 29d).
+  /// C: `SE_SPLIT_DEG_KEEP_SIGN` (swephexp.h).
   public static let keepSign = SplitDegOptions(rawValue: SE_SPLIT_DEG_KEEP_SIGN)
+  /// Don't round to next degree.
+  /// C: `SE_SPLIT_DEG_KEEP_DEG` (swephexp.h).
   public static let keepDegree = SplitDegOptions(rawValue: SE_SPLIT_DEG_KEEP_DEG)
 }
 extension Ephemeris {

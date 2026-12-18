@@ -7,6 +7,7 @@ internal import _CSwisseph3
 /// (attr[], manual 8.2, 8.4, 8.8). For occultations "sun" is the occulted
 /// object; nasaMagnitude and saros only for solar eclipses.
 public struct EclipseAttributes: Sendable, Equatable {
+  /// The array attr[20] of the C library.
   public var attr: [Double]
   /// fraction of the diameter covered by the Moon (magnitude), attr[0]
   public var fractionOfDiameter: Double { attr[0] }
@@ -18,7 +19,9 @@ public struct EclipseAttributes: Sendable, Equatable {
   public var coreShadowDiameter: Double { attr[3] }
   /// azimuth, true and apparent altitude of the Sun (object), attr[4...6]
   public var azimuth: Double { attr[4] }
+  /// True altitude of the Sun (object) above the horizon, attr[5].
   public var trueAltitude: Double { attr[5] }
+  /// Apparent altitude of the Sun (object), attr[6].
   public var apparentAltitude: Double { attr[6] }
   /// angular distance of the Moon from the Sun (object) in degrees, attr[7]
   public var elongation: Double { attr[7] }
@@ -26,82 +29,122 @@ public struct EclipseAttributes: Sendable, Equatable {
   public var nasaMagnitude: Double { attr[8] }
   /// saros series and member number, attr[9], attr[10] (-99999999 if not available)
   public var sarosSeries: Double { attr[9] }
+  /// Saros member number, attr[10].
   public var sarosMember: Double { attr[10] }
 }
 /// Global solar eclipse or occultation (tret[], manual 8.3, 8.7).
 public struct GlobalEclipse: Sendable, Equatable {
+  /// Type of the eclipse (return value of the C function).
   public var type: EclipseType
+  /// The array tret[10] of the C library.
   public var tret: [Double]
+  /// Time of the maximum eclipse (JD UT), tret[0].
   public var maximum: Double { tret[0] }
   /// time when the eclipse takes place at local apparent noon
   public var localNoon: Double { tret[1] }
+  /// Begin of the eclipse (JD UT), tret[2].
   public var begin: Double { tret[2] }
+  /// End of the eclipse, tret[3].
   public var end: Double { tret[3] }
+  /// Begin of totality, tret[4].
   public var totalityBegin: Double { tret[4] }
+  /// End of totality, tret[5].
   public var totalityEnd: Double { tret[5] }
+  /// Begin of the center line, tret[6].
   public var centerLineBegin: Double { tret[6] }
+  /// End of the center line, tret[7].
   public var centerLineEnd: Double { tret[7] }
 }
 /// Solar eclipse or occultation at a place (tret[], attr[], manual 8.2, 8.6).
 public struct LocalEclipse: Sendable, Equatable {
+  /// Type of the eclipse (return value of the C function).
   public var type: EclipseType
+  /// The array tret[10] of the C library.
   public var tret: [Double]
+  /// Attributes at the maximum.
   public var attributes: EclipseAttributes
+  /// Time of the maximum (JD UT), tret[0].
   public var maximum: Double { tret[0] }
+  /// First contact, tret[1].
   public var firstContact: Double { tret[1] }
+  /// Second contact, tret[2].
   public var secondContact: Double { tret[2] }
+  /// Third contact, tret[3].
   public var thirdContact: Double { tret[3] }
+  /// Fourth contact, tret[4].
   public var fourthContact: Double { tret[4] }
   /// sunrise / sunset between first and fourth contact (for occultations
   /// not implemented, manual 8.6)
   public var sunrise: Double { tret[5] }
+  /// Sunset between first and fourth contact, tret[6].
   public var sunset: Double { tret[6] }
 }
 /// Where an eclipse or occultation is central or maximal (manual 8.5, 8.8).
 public struct EclipseWhere: Sendable, Equatable {
+  /// Type of the eclipse (return value of the C function).
   public var type: EclipseType
   /// geographic longitude and latitude of the central line / maximum
   public var longitude: Double
+  /// Geographic latitude of the central line / maximum.
   public var latitude: Double
+  /// Attributes at that place.
   public var attributes: EclipseAttributes
 }
 /// Circumstances at a place and time (sol_eclipse_how, lun_eclipse_how).
 public struct EclipseHow<Attributes: Sendable & Equatable>: Sendable, Equatable {
+  /// Type of the eclipse (return value of the C function).
   public var type: EclipseType
+  /// Attributes at the place and time.
   public var attributes: Attributes
 }
 /// Attributes of a lunar eclipse (attr[], manual 8.9, 8.11).
 public struct LunarEclipseAttributes: Sendable, Equatable {
+  /// The array attr[20] of the C library.
   public var attr: [Double]
+  /// Umbral magnitude, attr[0].
   public var umbralMagnitude: Double { attr[0] }
+  /// Penumbral magnitude, attr[1].
   public var penumbralMagnitude: Double { attr[1] }
   /// azimuth, true and apparent altitude of the Moon, attr[4...6] (not
   /// implemented in lun_eclipse_how, manual 8.11)
   public var azimuth: Double { attr[4] }
+  /// True altitude of the Moon, attr[5].
   public var trueAltitude: Double { attr[5] }
+  /// Apparent altitude of the Moon, attr[6].
   public var apparentAltitude: Double { attr[6] }
   /// distance of the Moon from opposition in degrees, attr[7]
   public var distanceFromOpposition: Double { attr[7] }
   /// saros series and member number, attr[9], attr[10]
   public var sarosSeries: Double { attr[9] }
+  /// Saros member number, attr[10].
   public var sarosMember: Double { attr[10] }
 }
 /// Lunar eclipse (tret[], manual 8.9, 8.10); moonrise and moonset only for
 /// lunEclipseWhenLoc.
 public struct LunarEclipse: Sendable, Equatable {
+  /// Type of the eclipse (return value of the C function).
   public var type: EclipseType
+  /// The array tret[10] of the C library.
   public var tret: [Double]
   /// nil for lunEclipseWhen
   public var attributes: LunarEclipseAttributes?
+  /// Time of the maximum (JD UT), tret[0].
   public var maximum: Double { tret[0] }
+  /// Begin of the partial phase, tret[2].
   public var partialBegin: Double { tret[2] }
+  /// End of the partial phase, tret[3].
   public var partialEnd: Double { tret[3] }
+  /// Begin of totality, tret[4].
   public var totalityBegin: Double { tret[4] }
+  /// End of totality, tret[5].
   public var totalityEnd: Double { tret[5] }
+  /// Begin of the penumbral phase, tret[6].
   public var penumbralBegin: Double { tret[6] }
+  /// End of the penumbral phase, tret[7].
   public var penumbralEnd: Double { tret[7] }
   /// moonrise / moonset during the eclipse (lunEclipseWhenLoc)
   public var moonrise: Double { tret[8] }
+  /// Moonset during the eclipse (lunEclipseWhenLoc), tret[9].
   public var moonset: Double { tret[9] }
 }
 extension Ephemeris {

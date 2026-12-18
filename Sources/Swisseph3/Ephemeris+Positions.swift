@@ -5,7 +5,9 @@ internal import _CSwisseph3
 /// Position of a fixed star with the star name as found in the star file
 /// (traditional name, nomenclature name, e.g. "Aldebaran,alTau").
 public struct StarPosition: Sendable, Equatable {
+  /// Star name as found in the star file, e.g. "Aldebaran,alTau".
   public var name: String
+  /// Position of the star.
   public var position: Position
 }
 extension Ephemeris {

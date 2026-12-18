@@ -15,7 +15,9 @@ public enum HeliacalEventType: Int32, Sendable {
 /// Options of the heliacal functions that the manual documents (8.17); the
 /// other SE_HELFLAG_* bits are for tests ("do not use them").
 public struct HeliacalOptions: OptionSet, Hashable, Sendable {
+  /// The value of the C library.
   public let rawValue: Int32
+  /// A value of the C library, e.g. for a constant without a name here.
   public init(rawValue: Int32) { self.rawValue = rawValue }
   /// use the optical values of Observer (binocular, telescope)
   public static let opticalParams = HeliacalOptions(rawValue: SE_HELFLAG_OPTICAL_PARAMS)
@@ -28,8 +30,11 @@ public struct HeliacalOptions: OptionSet, Hashable, Sendable {
 }
 /// Result of heliacalUT (dret[0...2], manual 8.17): Julian days UT.
 public struct HeliacalEvent: Sendable, Equatable {
+  /// Start of visibility (JD UT), dret[0].
   public var visibilityStart: Double
+  /// Optimum visibility (JD UT), dret[1].
   public var visibilityOptimum: Double
+  /// End of visibility (JD UT), dret[2].
   public var visibilityEnd: Double
 }
 /// Result of visLimitMag (manual 8.18).
@@ -37,43 +42,65 @@ public struct VisibilityLimit: Sendable, Equatable {
   /// return value: -2 object below horizon, 0 photopic vision, bit 1
   /// scotopic vision, bit 2 near the limit photopic/scotopic
   public var code: Int32
+  /// The values dret[0...7] of the C library.
   public var dret: [Double]
+  /// The object is below the horizon (return value -2).
   public var belowHorizon: Bool { code == -2 }
+  /// Scotopic vision (bit 1 of the return value).
   public var scotopic: Bool { code >= 0 && code & 1 != 0 }
+  /// Near the limit of photopic and scotopic vision (bit 2).
   public var nearPhotopicScotopicLimit: Bool { code >= 0 && code & 2 != 0 }
   /// limiting visual magnitude: the object is visible if its magnitude is smaller
   public var limitingMagnitude: Double { dret[0] }
+  /// Altitude of the object, dret[1].
   public var objectAltitude: Double { dret[1] }
+  /// Azimuth of the object, dret[2].
   public var objectAzimuth: Double { dret[2] }
+  /// Altitude of the Sun, dret[3].
   public var sunAltitude: Double { dret[3] }
+  /// Azimuth of the Sun, dret[4].
   public var sunAzimuth: Double { dret[4] }
+  /// Altitude of the Moon, dret[5].
   public var moonAltitude: Double { dret[5] }
+  /// Azimuth of the Moon, dret[6].
   public var moonAzimuth: Double { dret[6] }
+  /// Magnitude of the object, dret[7].
   public var objectMagnitude: Double { dret[7] }
 }
 /// Details of a heliacal event (darr[50], manual 8.19; names as there).
 public struct HeliacalDetails: Sendable, Equatable {
+  /// The array darr[50] of the C library (manual 8.19).
   public var darr: [Double]
   /// topocentric altitude of the object (unrefracted), apparent altitude,
   /// geocentric altitude, azimuth
   public var objectAltitude: Double { darr[0] }
+  /// Apparent (refracted) altitude of the object, darr[1].
   public var objectApparentAltitude: Double { darr[1] }
+  /// Geocentric altitude of the object, darr[2].
   public var objectGeocentricAltitude: Double { darr[2] }
+  /// Azimuth of the object, darr[3].
   public var objectAzimuth: Double { darr[3] }
+  /// Topocentric altitude of the Sun, darr[4].
   public var sunAltitude: Double { darr[4] }
+  /// Azimuth of the Sun, darr[5].
   public var sunAzimuth: Double { darr[5] }
   /// actual topocentric and geocentric arcus visionis
   public var topocentricArcusVisionis: Double { darr[6] }
+  /// Actual (geocentric) arcus visionis, darr[7].
   public var arcusVisionis: Double { darr[7] }
   /// difference of object's and sun's azimuth, longitude difference
   public var azimuthDifference: Double { darr[8] }
+  /// Actual longitude difference of object and Sun, darr[9].
   public var longitudeDifference: Double { darr[9] }
   /// extinction coefficient
   public var extinction: Double { darr[10] }
+  /// Smallest topocentric arcus visionis, darr[11].
   public var minimumTopocentricArcusVisionis: Double { darr[11] }
   /// first, optimum and last time of visibility according to VR (JD)
   public var firstVisible: Double { darr[12] }
+  /// Optimum time of visibility according to VR (JD), darr[13].
   public var optimumVisible: Double { darr[13] }
+  /// Last time of visibility according to VR (JD), darr[14].
   public var lastVisible: Double { darr[14] }
   /// best time according to Yallop (JD)
   public var bestYallop: Double { darr[15] }
@@ -81,12 +108,17 @@ public struct HeliacalDetails: Sendable, Equatable {
   public var moonCrescentWidth: Double { darr[16] }
   /// q-test value and criterion of Yallop
   public var yallopQ: Double { darr[17] }
+  /// q-test criterion of Yallop, darr[18].
   public var yallopCriterion: Double { darr[18] }
+  /// Parallax of the object, darr[19].
   public var objectParallax: Double { darr[19] }
+  /// Magnitude of the object, darr[20].
   public var objectMagnitude: Double { darr[20] }
   /// rise/set time of object and Sun, and their difference (JD)
   public var objectRiseSet: Double { darr[21] }
+  /// Rise/set time of the Sun (JD), darr[22].
   public var sunRiseSet: Double { darr[22] }
+  /// Rise/set time of the object minus that of the Sun, darr[23].
   public var lag: Double { darr[23] }
   /// duration of visibility
   public var visibilityDuration: Double { darr[24] }
@@ -98,8 +130,11 @@ public struct HeliacalDetails: Sendable, Equatable {
 /// Result of heliacalAngle (dret[0...2]; swehel.c comment of HeliacalAngle,
 /// not described in the manual).
 public struct HeliacalAngle: Sendable, Equatable {
+  /// Object's altitude in degrees, dret[0].
   public var objectAltitude: Double
+  /// Arcus visionis (object's - sun's altitude), dret[1].
   public var arcusVisionis: Double
+  /// Sun's altitude, dret[2].
   public var sunAltitude: Double
 }
 extension Ephemeris {

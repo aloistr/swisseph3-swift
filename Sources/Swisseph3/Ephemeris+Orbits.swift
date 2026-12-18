@@ -2,7 +2,9 @@
 internal import _CSwisseph3
 /// Method of nodAps (SE_NODBIT_*, manual 7.1); [] = .mean.
 public struct NodesMethod: OptionSet, Hashable, Sendable {
+  /// The value of the C library.
   public let rawValue: Int32
+  /// A value of the C library, e.g. for a constant without a name here.
   public init(rawValue: Int32) { self.rawValue = rawValue }
   /// mean nodes and apsides for the Moon and Mercury - Neptune, osculating
   /// ones for Pluto and the asteroids (default)
@@ -16,27 +18,42 @@ public struct NodesMethod: OptionSet, Hashable, Sendable {
 }
 /// Nodes and apsides: positions as calc (manual 7.1).
 public struct NodesApsides: Sendable, Equatable {
+  /// Ascending node.
   public var ascending: Position
+  /// Descending node.
   public var descending: Position
+  /// Perihelion.
   public var perihelion: Position
   /// aphelion, or the second focal point with .focalPoint
   public var aphelion: Position
 }
 /// Osculating Kepler elements and periods (dret[0...16], manual 7.2).
 public struct OrbitalElements: Sendable, Equatable {
+  /// The values dret[0...16] of the C library.
   public var dret: [Double]
+  /// Semimajor axis (a), dret[0].
   public var semimajorAxis: Double { dret[0] }
+  /// Eccentricity (e), dret[1].
   public var eccentricity: Double { dret[1] }
+  /// Inclination, dret[2].
   public var inclination: Double { dret[2] }
+  /// Longitude of the ascending node, dret[3].
   public var ascendingNode: Double { dret[3] }
+  /// Argument of periapsis, dret[4].
   public var argumentOfPeriapsis: Double { dret[4] }
+  /// Longitude of periapsis, dret[5].
   public var longitudeOfPeriapsis: Double { dret[5] }
+  /// Mean anomaly at epoch, dret[6].
   public var meanAnomaly: Double { dret[6] }
+  /// True anomaly at epoch, dret[7].
   public var trueAnomaly: Double { dret[7] }
+  /// Eccentric anomaly at epoch, dret[8].
   public var eccentricAnomaly: Double { dret[8] }
+  /// Mean longitude at epoch, dret[9].
   public var meanLongitude: Double { dret[9] }
   /// sidereal orbital period in tropical years
   public var siderealPeriod: Double { dret[10] }
+  /// Mean daily motion, dret[11].
   public var meanDailyMotion: Double { dret[11] }
   /// tropical period in years
   public var tropicalPeriod: Double { dret[12] }
@@ -44,7 +61,9 @@ public struct OrbitalElements: Sendable, Equatable {
   public var synodicPeriod: Double { dret[13] }
   /// time of perihelion passage (JD)
   public var perihelionPassage: Double { dret[14] }
+  /// Perihelion distance, dret[15].
   public var perihelionDistance: Double { dret[15] }
+  /// Aphelion distance, dret[16].
   public var aphelionDistance: Double { dret[16] }
 }
 extension Ephemeris {
