@@ -17,7 +17,7 @@ CATALOG=""
 [ -d Sources/Swisseph3/Swisseph3.docc ] && CATALOG=Sources/Swisseph3/Swisseph3.docc
 docc convert $CATALOG --additional-symbol-graph-dir "$TMP/sg" --output-path "$TMP/site" \
   --fallback-display-name Swisseph3 --fallback-bundle-identifier com.astro.swisseph3 \
-  --transform-for-static-hosting ${BASE:+--hosting-base-path "$BASE"} > "$TMP/docc.log" 2>&1 || { cat "$TMP/docc.log"; exit 1; }
+  --transform-for-static-hosting --experimental-enable-custom-templates ${BASE:+--hosting-base-path "$BASE"} > "$TMP/docc.log" 2>&1 || { cat "$TMP/docc.log"; exit 1; }
 grep -E 'warning:|error:' "$TMP/docc.log" || true
 mkdir -p "$OUT"
 # OUT becomes exactly the new site (pages of a previous build are removed)
