@@ -9,7 +9,7 @@ astrological charts with planets, houses and asteroids.
   (Swift 6.4.4), macOS 15 (Intel, Swift 6.1.2), macOS 26 (Apple
   Silicon, Swift 6.3.3) and iOS 26.5 (Simulator, Xcode 26.6)
 
-> Status (18 Dec 2026): development state, not released.
+> Release 3.2.0 (Swiss Ephemeris 3.02.00), 18 Dec 2026.
 
 ## Installation
 
