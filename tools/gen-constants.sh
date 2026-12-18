@@ -54,6 +54,9 @@ VER=$(sed -n 's/^#define SE_VERSION *"\([^"]*\)".*/\1/p' "$TOP/Sources/_CSwissep
         printf "///\n/// C: `%s` = `%s` (swephexp.h)\n", name, val
         t = val
         nop = gsub(/[|*\/+]|<</, "", t)
+        # no page of its own in the documentation (325 pages, 5 MB): the
+        # DocC page CConstants.md lists all constants in tables
+        printf "@_documentation(visibility: internal)\n"
         if (nop >= 2 || (nop >= 1 && val ~ /[0-9]\.[0-9]/))
           printf "public let %s: %s = %s\n", name, (val ~ /[0-9]\.[0-9]/ ? "Double" : "Int32"), val
         else
@@ -85,8 +88,9 @@ SID=$TOP/Sources/Swisseph3/SiderealModes.swift
   echo "}"
 } > "$SID"
 echo "$SID: $(grep -c 'public static let' "$SID") sidereal modes"
-# DocC page listing all constants (so that they do not appear on the start
-# page of the documentation), grouped by prefix
+# DocC page listing all constants in tables (name, value, description),
+# grouped by prefix; the constants have no symbol pages of their own
+# (@_documentation(visibility: internal) above), which keeps the site small
 DOC=$TOP/Sources/Swisseph3/Swisseph3.docc/CConstants.md
 {
   echo "# C Constants"
@@ -95,25 +99,39 @@ DOC=$TOP/Sources/Swisseph3/Swisseph3.docc/CConstants.md
   echo ""
   echo "## Overview"
   echo ""
-  echo "The typed parameters (``Body``, ``CalcFlags``, ``HouseSystem``,"
-  echo "``SiderealMode`` ...) make these constants unnecessary in most programs."
+  echo 'The typed parameters (``Body``, ``CalcFlags``, ``HouseSystem``,'
+  echo '``SiderealMode`` ...) make these constants unnecessary in most programs.'
+  echo 'All of them can be used in Swift with their C name, e.g. `SE_SUN`.'
   echo "They are generated from swephexp.h (SE $VER), see tools/gen-constants.sh."
-  echo ""
-  echo "## Topics"
-  sed -n 's/^public let \([A-Za-z0-9_]*\).*/\1/p' "$OUT" |
-    awk '{
+  # from Constants.swift: "/// text" (description), "/// C: `NAME` = `value`"
+  awk '
+    /^\/\/\/ C: `/ {
+      line = $0
+      sub(/^\/\/\/ C: `/, "", line)
+      name = line; sub(/`.*/, "", name)
+      val = line; sub(/^[^`]*` = `/, "", val); sub(/` \(swephexp\.h\)$/, "", val)
+      gsub(/\|/, "\\|", val)
+      d = desc; gsub(/\|/, "\\|", d)
       g = "Other"
-      if ($1 ~ /^SEFLG_/) g = "Calculation Flags (SEFLG_*)"
-      else if ($1 ~ /^SE_SIDM_|^SE_SIDBIT|^SE_NSIDM/) g = "Sidereal Modes (SE_SIDM_*)"
-      else if ($1 ~ /^SE_ECL_/) g = "Eclipses (SE_ECL_*)"
-      else if ($1 ~ /^SE_HELFLAG|^SE_HELIACAL|^SE_MORNING|^SE_EVENING/) g = "Heliacal Events (SE_HELFLAG_*)"
-      else if ($1 ~ /^SEMOD_|^SE_MODEL_|^NSE_MODELS/) g = "Astronomical Models (SEMOD_*)"
-      else if ($1 ~ /^SE_CALC_|^SE_BIT_/) g = "Rising and Setting (SE_CALC_*, SE_BIT_*)"
-      else if ($1 ~ /^SE_TIDAL|^SE_DELTAT/) g = "Delta T and Tidal Acceleration"
-      else if ($1 ~ /^SE_(SUN|MOON|MERCURY|VENUS|MARS|JUPITER|SATURN|URANUS|NEPTUNE|PLUTO|MEAN_|TRUE_|OSCU_|EARTH|CHIRON|PHOLUS|CERES|PALLAS|JUNO|VESTA|INTP_|ECL_NUT|AST_|PLMOON|FICT|COMET|NPLANETS|NALL|CUPIDO|HADES|ZEUS|KRONOS|APOLLON|ADMETOS|VULKANUS|POSEIDON|ISIS|NIBIRU|HARRINGTON|NEPTUNE_|PLUTO_|VULCAN|WHITE_MOON|PROSERPINA|WALDEMATH|VARUNA|FIXSTAR)/) g = "Bodies"
-      if (!(g in seen)) { seen[g] = 1; order[++n] = g }
-      list[g] = list[g] "- ``" $1 "``\n"
+      if (name ~ /^SEFLG_/) g = "Calculation Flags (SEFLG_*)"
+      else if (name ~ /^SE_SIDM_|^SE_SIDBIT|^SE_NSIDM/) g = "Sidereal Modes (SE_SIDM_*)"
+      else if (name ~ /^SE_ECL_/ && name != "SE_ECL_NUT") g = "Eclipses (SE_ECL_*)"
+      else if (name ~ /^SE_HELFLAG|^SE_HELIACAL|^SE_MORNING|^SE_EVENING|^SE_ACRONYCHAL|^SE_COSMICAL/) g = "Heliacal Events (SE_HELFLAG_*)"
+      else if (name ~ /^SEMOD_|^SE_MODEL_|^NSE_MODELS/) g = "Astronomical Models (SEMOD_*)"
+      else if (name ~ /^SE_CALC_|^SE_BIT_/) g = "Rising and Setting (SE_CALC_*, SE_BIT_*)"
+      else if (name ~ /^SE_TIDAL|^SE_DELTAT/) g = "Delta T and Tidal Acceleration"
+      else if (name ~ /^SE_(SUN|MOON|MERCURY|VENUS|MARS|JUPITER|SATURN|URANUS|NEPTUNE|PLUTO|MEAN_|TRUE_|OSCU_|EARTH|CHIRON|PHOLUS|CERES|PALLAS|JUNO|VESTA|INTP_|ECL_NUT|AST_|PLMOON|FICT|COMET|NPLANETS|NALL|CUPIDO|HADES|ZEUS|KRONOS|APOLLON|ADMETOS|VULKANUS|POSEIDON|ISIS|NIBIRU|HARRINGTON|NEPTUNE_|PLUTO_|VULCAN|WHITE_MOON|PROSERPINA|WALDEMATH|VARUNA|FIXSTAR)/) g = "Bodies"
+      list[g] = list[g] "| `" name "` | `" val "` | " d " |\n"
+      desc = ""
+      next
     }
-    END { for (i = 1; i <= n; i++) printf "\n### %s\n\n%s", order[i], list[order[i]] }'
+    /^\/\/\/ ./ { desc = substr($0, 5); next }
+    END {
+      n = split("Bodies|Calculation Flags (SEFLG_*)|Sidereal Modes (SE_SIDM_*)|Eclipses (SE_ECL_*)|Rising and Setting (SE_CALC_*, SE_BIT_*)|Heliacal Events (SE_HELFLAG_*)|Delta T and Tidal Acceleration|Astronomical Models (SEMOD_*)|Other", order, "|")
+      for (i = 1; i <= n; i++) {
+        if (!(order[i] in list)) continue
+        printf "\n## %s\n\n| Name | Value | Description |\n|---|---|---|\n%s", order[i], list[order[i]]
+      }
+    }' "$OUT"
 } > "$DOC"
-echo "$DOC: $(grep -c '^- ``' "$DOC") constants listed"
+echo "$DOC: $(grep -c '^| `' "$DOC") constants listed"

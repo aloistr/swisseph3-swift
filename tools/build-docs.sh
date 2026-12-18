@@ -1,8 +1,9 @@
 #!/bin/sh
 # Build the DocC documentation of the module Swisseph3 as a static website.
 # Usage: tools/build-docs.sh OUTDIR [HOSTING_BASE_PATH]
-#   e.g. tools/build-docs.sh /wwd/design/swisseph3-swift design/swisseph3-swift
-#   (as80: /wwd/design = /www/docs/design, http://wwi.astro.ch/design/...)
+#   e.g. tools/build-docs.sh /wwd/swisseph/bindings/swift swisseph/bindings/swift
+#   (www.astro.com/swisseph/bindings/swift/; build it from the release clone
+#   at the release tag)
 # Uses docc and the symbol graph of the Swift compiler of the toolchain; no
 # package plugin. The catalog is Sources/Swisseph3/Swisseph3.docc (if any).
 set -e
@@ -28,9 +29,26 @@ rsync -a --delete "$TMP/site/" "$OUT/"
 if [ -n "$BASE" ]; then
   cat > "$OUT/.htaccess" <<HT
 Options +FollowSymLinks
+DirectoryIndex index.htm index.html
 RewriteEngine On
 RewriteCond %{THE_REQUEST} \s/[^?\s]*/index\.html[\s?]
 RewriteRule ^(.*/)?index\.html$ /$BASE/\$1 [R=302,L]
+HT
+  # the top directory (/BASE/) has no DocC page: index.htm (served before
+  # index.html by the DirectoryIndex above) leads to the start page; the
+  # DocC directories have only index.html
+  cat > "$OUT/index.htm" <<HT
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="refresh" content="0; url=documentation/swisseph3/">
+<title>Swisseph3 - Swift binding for Swiss Ephemeris 3</title>
+</head>
+<body>
+<p><a href="documentation/swisseph3/">Swisseph3 documentation</a></p>
+</body>
+</html>
 HT
 fi
 echo "documentation in $OUT"

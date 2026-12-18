@@ -1,5 +1,10 @@
 # ``Swisseph3``
 
+@Metadata {
+  @DisplayName("Swift Swisseph3")
+  @TitleHeading("Swift binding for Swiss Ephemeris 3")
+}
+
 Swift binding for the Swiss Ephemeris 3 of Astrodienst: compute
 astrological charts with planets, houses and asteroids.
 

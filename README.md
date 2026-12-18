@@ -154,8 +154,12 @@ documentation).
 
 ## Documentation
 
-The DocC documentation is in `Sources/Swisseph3/Swisseph3.docc`;
-`tools/build-docs.sh OUTDIR` builds it as a static website.
+API documentation of the current release:
+<https://www.astro.com/swisseph/bindings/swift/documentation/swisseph3/>
+
+It is built with DocC from the doc comments and the catalog
+`Sources/Swisseph3/Swisseph3.docc`; `tools/build-docs.sh OUTDIR [BASE]`
+builds it as a static website.
 
 ## Building and testing
 
