@@ -6,7 +6,8 @@ astrological charts with planets, houses and asteroids.
 - Swiss Ephemeris version: **3.02.00** (the C library is compiled into the package)
 - Thread safe by design: built on the state contexts of Swiss Ephemeris 3
 - Swift 6 (swift-tools-version 6.0), macOS 10.15 or newer; tested on Linux
-  (Swift 6.4.4) and macOS 15 (Intel, Swift 6.1.2)
+  (Swift 6.4.4), macOS 15 (Intel, Swift 6.1.2) and macOS 26 (Apple
+  Silicon, Swift 6.3.3)
 
 > Status (18 Dec 2026): development state, not released.
 
